@@ -1,130 +1,150 @@
 # Story Map Studio
 
-Студия-компаньон для Hammer / Hammer++, рассчитанная на сюжетные карты Garry's Mod.
-Карту вы редактируете в Hammer, а всё вокруг неё делает студия. Тёмный интерфейс в духе редакторов
-игровых движков: навигация слева, текущая карта вверху, консоль снизу.
+A companion studio for Hammer / Hammer++ built for **story maps in Garry's Mod**.
+You edit the map in Hammer — the studio handles everything around it: other people's maps, logic,
+ready-made scenes and dialogues, textures, checks and the release build.
 
-## Страницы
+Dark, game-engine-style interface: navigation on the left, the current map at the top, a console at the bottom.
+The UI is available in **English and Russian**.
 
-**Карта**
+## Download
 
-| Страница | Что делает |
+Grab the latest `StoryMapStudio-<version>-win-x64.zip` from the
+[Releases](https://github.com/Seciro-ex/StoryMapStudio/releases) page, unzip it and run `StoryMapStudio.exe`.
+.NET is bundled — nothing else to install.
+
+**Requirements:** Windows 10/11 x64 and an installed Garry's Mod. A setup wizard opens on the first start.
+
+## Features
+
+**Map**
+
+| Page | What it does |
 |---|---|
-| **Логика** | Граф связей Output → Input и ссылок по имени (parentname, filtername, target, TemplateNN…) по VMF или BSP. Проверка по FGD игры: несуществующие цели, опечатки во входах и выходах, relay'и, которые никто не вызывает, циклы без задержки. Инспектор сущности, поиск, ID для Hammer (Ctrl+Shift+G). |
-| **Симуляция** | Шкала времени: что сработает и когда после «карта загрузилась», «игрок входит в триггер», «нажата кнопка» или своего входа — с задержками, Times, Enable/Disable, Kill, AddOutput, счётчиками, ветками, таймерами. Без запуска игры. |
-| **Сцены и сценарий** | Шаблоны: катсцена, кодовая дверь, рубильник света, смена уровня, событие по таймеру — вставляются в VMF или сохраняются префабом. Сценарий: таблица реплик (пауза, говорящий, текст, звук, длительность, цвет) → `game_text` + `ambient_generic` по времени; импорт/экспорт CSV для Excel, длительность из WAV, прослушивание, проверка звуков. Хранится в `<карта>.story.json`. |
-| **Контент** | Все материалы, модели и звуки игры, ваших папок, аддонов и подключённых игр: поиск, превью текстур (VTF: DXT1/3/5, RGBA и др.), **3D-предпросмотр моделей** с текстурами, прослушивание звуков (свой декодер WAV, включая ADPCM), «попадёт ли к игрокам», путь для Hammer, извлечение, открытие в HLMV. |
-| **Текстуры** | Своя текстура из картинки (файл, перетаскивание, буфер обмена): VTF со сжатием DXT1/DXT5 и мип-уровнями + VMT (браши, модели, декали, без освещения; прозрачность, $surfaceprop, карта нормалей). Кладётся в папку-аддон — Hammer видит сразу, релиз упаковывает. |
-| **Версии** | Снимки VMF перед каждой компиляцией, вставкой и восстановлением (последние 60, папка `.versions`). Сравнение: добавленные/удалённые/изменённые сущности, ключи, связи, браши. Восстановление. |
+| **Logic** | A graph of Output → Input connections and name references (parentname, filtername, target, TemplateNN…) from a VMF or BSP. Validated against the game FGD: missing targets, typos in inputs and outputs, relays nothing calls, zero-delay loops. Entity inspector, search, entity ID for Hammer (Ctrl+Shift+G). |
+| **Simulation** | A timeline of what fires and when after "map loaded", "player enters a trigger", "button pressed" or any custom input — with delays, Times, Enable/Disable, Kill, AddOutput, counters, branches and timers. No need to start the game. |
+| **Scenes & script** | Templates: cutscene, code door, light switch, level change, timed event — inserted into the VMF or saved as a prefab. Script: a table of lines (pause, speaker, text, sound, duration, colour) → timed `game_text` + `ambient_generic`; CSV import/export for Excel, duration from WAV, playback, sound checks. Stored in `<map>.story.json`. |
+| **Content** | Every material, model and sound from the game, your folders, addons and mounted games: search, texture preview (VTF: DXT1/3/5, RGBA…), **3D model preview** with textures, sound playback (own WAV decoder incl. ADPCM), "will players have it", path for Hammer, extraction, open in HLMV. |
+| **Textures** | Your own texture from an image (file, drag & drop, clipboard): VTF with DXT1/DXT5 compression and mipmaps + VMT (brushes, models, decals, unlit; transparency, `$surfaceprop`, normal map). Saved into an addon folder — Hammer sees it right away and the release packs it. |
+| **Versions** | VMF snapshots before every compile, insertion and restore (the last 60, in `.versions`). Diff: added / removed / changed entities, keys, connections, brushes. Restore. |
 
-**Сборка**
+**Build**
 
-| Страница | Что делает |
+| Page | What it does |
 |---|---|
-| **Проверка** | Лимиты движка (браши, плоскости, texdata, оверлеи, данные сущностей…), vis и освещение, кубмапы, точки появления, 32 группы переключаемого света, info_node, утечка, логика, отсутствующий и неупакованный контент, заглавные буквы для Linux-серверов, контент подключённых игр и аддонов. |
-| **Релиз** | vbsp → vvis → vrad → **кубмапы в игре** (`-buildcubemaps`, LDR и HDR) → сбор зависимостей → упаковка в BSP (bspzip) или .gma → проверка → копия в `garrysmod/maps` → аддон (gmad). |
-| **Серия карт** | Несколько карт одной истории: проверка trigger_changelevel / info_landmark, сборка всех карт и один общий аддон .gma. |
-| **Очистка** | Неиспользуемые материалы, модели и звуки в папках проекта; перенос в `_unused` или в Корзину. |
+| **Checks** | Engine limits (brushes, planes, texdata, overlays, entity data…), vis and lighting, cubemaps, spawn points, the 32 switchable light groups, info_node, leaks, logic, missing and unpacked content, capital letters for Linux servers, content from mounted games and addons. |
+| **Release** | vbsp → vvis → vrad → **cubemaps in the game** (`-buildcubemaps`, LDR and HDR) → dependency collection → packing into the BSP (bspzip) or a .gma → verification → copy to `garrysmod/maps` → addon (gmad). |
+| **Map series** | Several maps of one story: trigger_changelevel / info_landmark checks, building all maps and one shared .gma addon. |
+| **Cleanup** | Unused materials, models and sounds in your project folders; move them to `_unused` or the Recycle Bin. |
 
-Кнопка **«▶ Тест»** вверху окна: быстрая компиляция (если VMF новее BSP), GMod в окне с картой, консоль игры — в консоли студии.
+The **▶ Test** button at the top: a fast compile (if the VMF is newer than the BSP), GMod starts windowed with the map,
+and the game console is streamed into the studio console.
 
-**Импорт**
+**Import**
 
-| Страница | Что делает |
+| Page | What it does |
 |---|---|
-| **Скачать карту** | Ссылка Workshop, ID или прямая ссылка на .bsp/.zip/.gma: подписки Steam → прямая загрузка (legacy LZMA) → SteamCMD. |
-| **Декомпиляция** | BSP → VMF (BSPSource), встроенный контент, исходники моделей (Crowbar), подключение контента к Hammer, отчёт о зависимостях. |
+| **Download map** | A Workshop link, an ID or a direct .bsp/.zip/.gma link: Steam subscriptions → direct download (legacy LZMA) → SteamCMD. |
+| **Decompile** | BSP → VMF (BSPSource), embedded content, model sources (Crowbar), mounting content for Hammer, dependency report. |
 
-## Первый запуск и руководство
+## First start and user guide
 
-При первом запуске открывается мастер настройки: язык, Garry's Mod, внешние инструменты, папки. Его можно
-открыть снова в «Настройках». Страница «Руководство» описывает всю работу с программой (RU/EN).
+On the first start a setup wizard asks for the language, finds Garry's Mod, adds the external tools and sets up folders.
+It can be reopened from **Settings**. The **User guide** page explains the whole workflow.
 
-## Внешние инструменты
+## External tools
 
-BSPSource, Crowbar и SteamCMD при добавлении копируются в `%LOCALAPPDATA%StoryMapStudio	ools<инструмент>`
-(вместе с папкой инструмента), после чего оригинал можно оставить или удалить в Корзину. Из общих папок
-(«Загрузки», «Рабочий стол») копируется только сам файл, системные файлы удалить нельзя.
+| Tool | Needed for | Where to get it |
+|---|---|---|
+| **BSPSource** | BSP → VMF decompiling | [ata4/bspsrc releases](https://github.com/ata4/bspsrc/releases) — `bspsrc-windows.zip`, choose `bspsrc.bat` (no Java needed) |
+| **Crowbar CLI** (optional) | Model sources (QC/SMD) | [UltraTechX/Crowbar-Command-Line](https://github.com/UltraTechX/Crowbar-Command-Line) — `CrowbarCommandLineDecomp.exe` (the windowed `Crowbar.exe` will not work) |
+| **SteamCMD** (optional) | Workshop items you are not subscribed to | The **Install** button downloads the official build from Valve |
 
-## Языки
+When added, a tool is copied together with its folder into `%LOCALAPPDATA%\StoryMapStudio\tools\<tool>`;
+afterwards you can keep the original or move it to the Recycle Bin. From shared folders (Downloads, Desktop)
+only the file itself is copied, and system files are never offered for deletion.
 
-Русский и английский, переключение в «Настройках» без перезапуска. По умолчанию — язык Windows.
-Переводы пишутся парой прямо в коде: `L.T("Русский", "English")` в C# и `{l:T 'Русский', 'English'}` в XAML
-(`src/StoryMapStudio.Core/L.cs`, `src/StoryMapStudio.App/Loc.cs`). Новый язык — ещё один параметр.
+vbsp, vvis, vrad, bspzip, gmad, the FGD, HLMV and Hammer++ are taken from the Garry's Mod folder automatically.
 
-## Консоль и журнал
+## Console and logs
 
-- Консоль внизу: фильтры «сообщения / предупреждения / ошибки» со счётчиками, поиск, свёртка повторов,
-  «Подробно» для отладочных строк, щелчок по строке — полный текст и стек ошибки.
-- Каждый запуск пишет полный журнал в `%LOCALAPPDATA%\StoryMapStudio\logs\` (последние 30 запусков),
-  операции — ещё и рядом с результатом (`release.log`, `decompile.log`).
-- Кнопка «Журналы» открывает просмотрщик прямо в программе.
-  Если программу запустило другое упакованное приложение (например, Claude), Windows перенаправляет
-  AppData в папку этого приложения и Проводник её не видит — просмотрщик всё равно работает.
+- The console at the bottom: message / warning / error filters with counters, search, collapsing of repeats,
+  **Verbose** for debug lines; click a line for the full text and stack trace.
+- Every session writes a full log to `%LOCALAPPDATA%\StoryMapStudio\logs\` (the last 30 sessions);
+  operations also write a log next to their result (`release.log`, `decompile.log`).
+- **Logs** opens a viewer inside the program. If the program was started by another packaged (MSIX) app,
+  Windows redirects AppData and Explorer cannot see the folder — the built-in viewer still works.
 
-## Что нужно установить отдельно
+## Building from source
 
-- **BSPSource** — https://github.com/ata4/bspsrc/releases (`bspsrc-windows.zip`, Java не нужна). В настройках укажите `bspsrc.bat`.
-- **Crowbar** (необязательно) — `CrowbarCommandLineDecomp.exe` (обычный `Crowbar.exe` с окном командную строку не понимает).
-- **SteamCMD** (необязательно) — кнопка «Установить» в настройках скачает официальный SteamCMD от Valve.
-
-vbsp, vvis, vrad, bspzip, gmad, FGD, HLMV и Hammer++ берутся из папки GMod автоматически.
-
-## Скачать готовую программу
-
-Готовый архив — на странице Releases репозитория: `StoryMapStudio-<версия>-win-x64.zip`. Распакуйте и запустите
-`StoryMapStudio.exe` — .NET ставить не нужно. Нужны Windows 10/11 x64 и установленный Garry's Mod.
-
-## Как сделать свой релиз
+Requires the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scriptspublish.ps1
+git clone https://github.com/Seciro-ex/StoryMapStudio.git
+cd StoryMapStudio
+dotnet run --project src/StoryMapStudio.App
 ```
 
-Результат — `distStoryMapStudio-<версия>-win-x64.zip` (один самодостаточный exe). С ключом `-FrameworkDependent`
-архив весит ~2 МБ, но у получателя должен стоять .NET 9 Desktop Runtime.
+The UI uses the WPF .NET 9 Fluent theme (`ThemeMode="Dark"`) with a blue accent.
 
-GitHub Actions (`.github/workflows/build.yml`) собирает проект при каждом push, а при теге вида `v0.6.0`
-сам прикладывает архив к GitHub Release:
+### Making a release
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
+```
+
+This produces `dist\StoryMapStudio-<version>-win-x64.zip` with a single self-contained `StoryMapStudio.exe` (~55 MB).
+With `-FrameworkDependent` the archive is ~2 MB, but the user needs the .NET 9 Desktop Runtime.
+
+GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)) builds every push; pushing a tag like
+`v0.6.0` builds the zip and attaches it to a GitHub Release automatically:
 
 ```powershell
 git tag v0.6.0
 git push origin v0.6.0
 ```
 
-Версия задаётся в `src/StoryMapStudio.App/StoryMapStudio.App.csproj` (`<Version>`).
+The version lives in `src/StoryMapStudio.App/StoryMapStudio.App.csproj` (`<Version>`).
 
-## Сборка и запуск
+### Command line
 
-```powershell
-dotnet build StoryMapStudio.sln
-dotnet run --project src/StoryMapStudio.App
+The app accepts a map to open plus debugging switches:
+
+```
+StoryMapStudio.exe map.vmf [--page Logic|Simulator|Scenes|Content|Versions|Textures|Checks|Release|Series|Unused|Workshop|Decompile|Guide|Settings]
+                           [--tab N] [--select path|name] [--lang ru|en] [--snapshot out.png] [--wizard N out.png] [--switch-lang en|ru]
 ```
 
-Нужен .NET 9 SDK. Интерфейс использует тему Fluent из WPF .NET 9 (`ThemeMode="Dark"`), акцент заменяется на синий.
+`--snapshot` saves a screenshot of the window and exits (for UI testing).
 
-Командная строка приложения: `StoryMapStudio.App.exe карта.vmf [--page Logic|Scenes|Content|Versions|Textures|Checks|Release|Workshop|Decompile|Settings] [--tab N] [--select путь] [--lang ru|en] [--snapshot out.png] [--wizard N out.png] [--switch-lang en|ru]`
-(`--snapshot` сохраняет снимок окна и закрывает программу — для отладки интерфейса).
+The console tool `src/StoryMapStudio.Cli` exposes the core: `info`, `deps`, `pak`, `decompile`, `release`, `logic`, `checks`,
+`simulate`, `unused`, `series`, `vtf`, `model`, `mktex`, `wavscan`, `importtool`, `extract`, `template`, `insert`, `diff`,
+`gma`, `unlzma`, `workshop`; `-v` for verbose output.
 
-Консольная утилита `src/StoryMapStudio.Cli`: `info`, `deps`, `pak`, `decompile`, `release`, `logic`, `checks`,
-`vtf`, `model`, `mktex`, `wavscan`, `importtool`, `simulate`, `unused`, `series`, `extract`, `template`, `insert`, `diff`, `gma`, `unlzma`, `workshop`; `-v` — подробный вывод.
+### Translations
 
-## Устройство
+Strings are written as pairs right in the code: `L.T("Русский", "English")` in C# and `{l:T 'Русский', 'English'}` in XAML
+(`src/StoryMapStudio.Core/L.cs`, `src/StoryMapStudio.App/Loc.cs`). Adding a language means adding one more parameter.
 
-- `Core/Formats` — KeyValues (VMF/VMT), BSP, GMA, VPK, MDL + геометрия моделей, VTF (чтение и запись с DXT), WAV, FGD, LZMA.
-- `Core/Textures` — создание своих текстур.
-- `Core/Tools/ToolManager.cs` — копирование инструментов в папку программы.
-- `Core/Assets` — индекс контента и сборщик зависимостей.
-- `Core/Logic` — граф логики, проверки, раскладка, симулятор (`LogicSimulator`).
-- `Core/Series` — серии карт; `Core/Release/TestRunner.cs` — тестовый запуск; `Core/Assets/UnusedFinder.cs` — очистка.
-- `Core/Checks` — проверка перед релизом.
-- `Core/Scenes` — шаблоны сцен, сценарий, запись сущностей в VMF.
-- `Core/Versions` — снимки и сравнение VMF.
-- `Core/Release` — компиляция, кубмапы, упаковка; `Core/Decompile`, `Core/Workshop`.
-- `Core/AppLog.cs` — журнал.
-- `App` — оболочка (`MainWindow`, `Studio` — общее состояние), `ConsolePanel`, `LogViewerWindow`, страницы в `Pages/`, тема в `Theme.xaml`.
+## Project layout
 
-## Лицензия
+| Path | Contents |
+|---|---|
+| `Core/Formats` | KeyValues (VMF/VMT), BSP, GMA, VPK, MDL + model geometry, VTF (read and write with DXT), WAV, FGD, LZMA |
+| `Core/Assets` | Content index, dependency collector, unused content finder |
+| `Core/Logic` | Logic graph, checks, layout, simulator |
+| `Core/Scenes` | Scene templates, dialogue script, writing entities into a VMF |
+| `Core/Checks` | Pre-release checks |
+| `Core/Release` | Compiling, cubemaps, packing, test run |
+| `Core/Series` | Map series |
+| `Core/Textures` | Texture creation |
+| `Core/Versions` | VMF snapshots and diff |
+| `Core/Decompile`, `Core/Workshop` | Decompiling, Workshop download |
+| `Core/Tools` | Process runner, copying tools into the program folder |
+| `Core/AppLog.cs` | Logging |
+| `App` | Shell (`MainWindow`, `Studio` — shared state), console, log viewer, setup wizard, pages in `Pages/`, theme in `Theme.xaml` |
 
-MIT — см. [LICENSE](LICENSE). Garry's Mod, Hammer, Source и связанные инструменты принадлежат их правообладателям
-(Facepunch Studios, Valve); BSPSource и Crowbar распространяются их авторами отдельно.
+## License
+
+MIT — see [LICENSE](LICENSE). Garry's Mod, Hammer, Source and related tools belong to their owners
+(Facepunch Studios, Valve); BSPSource and Crowbar are distributed separately by their authors.
