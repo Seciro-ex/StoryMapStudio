@@ -123,3 +123,8 @@ dotnet run --project src/StoryMapStudio.App
 - `Core/Release` — компиляция, кубмапы, упаковка; `Core/Decompile`, `Core/Workshop`.
 - `Core/AppLog.cs` — журнал.
 - `App` — оболочка (`MainWindow`, `Studio` — общее состояние), `ConsolePanel`, `LogViewerWindow`, страницы в `Pages/`, тема в `Theme.xaml`.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE). Garry's Mod, Hammer, Source и связанные инструменты принадлежат их правообладателям
+(Facepunch Studios, Valve); BSPSource и Crowbar распространяются их авторами отдельно.
