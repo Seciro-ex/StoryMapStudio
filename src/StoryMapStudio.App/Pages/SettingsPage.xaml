@@ -1,0 +1,130 @@
+<UserControl x:Class="StoryMapStudio.App.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="{l:T 'Настройки', 'Settings'}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Style="{StaticResource PageSubtitle}" x:Name="SettingsPath"/>
+            </StackPanel>
+            <Border Style="{StaticResource Panel}">
+                <DockPanel>
+                    <TextBlock Text="{l:T 'ЯЗЫК / LANGUAGE', 'LANGUAGE / ЯЗЫК'}" Style="{StaticResource SectionHeader}" Margin="0,0,16,0"
+                               VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                    <ComboBox x:Name="LangBox" Width="200" HorizontalAlignment="Left" SelectionChanged="LangBox_SelectionChanged"
+                              DisplayMemberPath="Name"/>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Text="GARRY'S MOD" Style="{StaticResource SectionHeader}"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Найти', 'Detect'}" Click="Detect_Click" Margin="8,0,0,0"/>
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Обзор…', 'Browse…'}" Click="BrowseGmod_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="Gmod"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{l:T 'Папка …\\steamapps\\common\\GarrysMod. Отсюда берутся vbsp, vvis, vrad, bspzip, gmad, FGD и Hammer++.', 'The …\\steamapps\\common\\GarrysMod folder. vbsp, vvis, vrad, bspzip, gmad, FGD and Hammer++ come from here.'}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="3" Text="{l:T 'ВНЕШНИЕ ИНСТРУМЕНТЫ', 'EXTERNAL TOOLS'}" Style="{StaticResource SectionHeader}"/>
+
+                    <TextBlock Grid.Row="1" Text="BSPSource" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="BspSrc"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="{l:T 'Обзор…', 'Browse…'}" Tag="BspSrc" Click="BrowseTool_Click" Margin="8,0,0,0"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1">
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0"
+                                   Text="{l:T 'bspsrc.bat из bspsrc-windows.zip (github.com/ata4/bspsrc)', 'bspsrc.bat from bspsrc-windows.zip (github.com/ata4/bspsrc)'}"/>
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" x:Name="BspSrcImport" Tag="BspSrc" Click="ImportTool_Click" Padding="8,2" MinWidth="0"
+                                    Content="{l:T 'Скопировать в программу', 'Copy into the program'}"/>
+                            <TextBlock x:Name="BspSrcState" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="{l:T 'Аргументы', 'Arguments'}" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="BspSrcArgs"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Hint}" x:Name="ArgsHint"/>
+
+                    <TextBlock Grid.Row="5" Text="Java" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="5" Grid.Column="1" x:Name="Java"/>
+                    <Button Grid.Row="5" Grid.Column="2" Content="{l:T 'Обзор…', 'Browse…'}" Tag="Java" Click="BrowseTool_Click" Margin="8,0,0,0"/>
+                    <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource Hint}"
+                               Text="{l:T 'Только для bspsrc.jar. Пусто — JAVA_HOME и PATH.', 'Only for bspsrc.jar. Empty — JAVA_HOME and PATH.'}"/>
+
+                    <TextBlock Grid.Row="7" Text="Crowbar" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="7" Grid.Column="1" x:Name="Crowbar"/>
+                    <Button Grid.Row="7" Grid.Column="2" Content="{l:T 'Обзор…', 'Browse…'}" Tag="Crowbar" Click="BrowseTool_Click" Margin="8,0,0,0"/>
+                    <StackPanel Grid.Row="8" Grid.Column="1">
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0"
+                                   Text="{l:T 'CrowbarCommandLineDecomp.exe (обычный Crowbar.exe с окном не подходит)', 'CrowbarCommandLineDecomp.exe (the regular windowed Crowbar.exe will not work)'}"/>
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" x:Name="CrowbarImport" Tag="Crowbar" Click="ImportTool_Click" Padding="8,2" MinWidth="0"
+                                    Content="{l:T 'Скопировать в программу', 'Copy into the program'}"/>
+                            <TextBlock x:Name="CrowbarState" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="9" Text="SteamCMD" Style="{StaticResource FieldLabel}"/>
+                    <DockPanel Grid.Row="9" Grid.Column="1">
+                        <Button DockPanel.Dock="Right" x:Name="InstallSteamCmdBtn" Content="{l:T 'Установить', 'Install'}" Click="InstallSteamCmd_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="SteamCmd"/>
+                    </DockPanel>
+                    <Button Grid.Row="9" Grid.Column="2" Content="{l:T 'Обзор…', 'Browse…'}" Tag="SteamCmd" Click="BrowseTool_Click" Margin="8,0,0,0"/>
+                    <StackPanel Grid.Row="10" Grid.Column="1">
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0"
+                                   Text="{l:T 'Для предметов Workshop, на которые вы не подписаны. «Установить» скачает официальный SteamCMD от Valve.', 'For Workshop items you are not subscribed to. “Install” downloads the official SteamCMD from Valve.'}"/>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" x:Name="SteamCmdImport" Tag="SteamCmd" Click="ImportTool_Click" Padding="8,2" MinWidth="0"
+                                    Content="{l:T 'Скопировать в программу', 'Copy into the program'}"/>
+                            <TextBlock x:Name="SteamCmdState" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Text="{l:T 'ПАПКИ', 'FOLDERS'}" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Text="{l:T 'Библиотека: скачанные и декомпилированные карты, релизы', 'Library: downloaded and decompiled maps, releases'}"
+                               Foreground="{StaticResource TextDim}"/>
+                    <DockPanel Margin="0,4,0,4">
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Обзор…', 'Browse…'}" Click="BrowseLibrary_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="Library"/>
+                    </DockPanel>
+                    <TextBlock x:Name="LibraryWarn" Style="{StaticResource Hint}" Foreground="{StaticResource WarnBrush}" Visibility="Collapsed"/>
+                    <TextBlock Text="{l:T 'Дополнительные папки с контентом (по одной в строке; внутри materials/, models/, sound/)', 'Extra content folders (one per line; with materials/, models/, sound/ inside)'}"
+                               Foreground="{StaticResource TextDim}" Margin="0,10,0,0"/>
+                    <TextBox x:Name="ExtraDirs" AcceptsReturn="True" Height="80" Margin="0,4,0,0" TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Button Style="{StaticResource AccentButton}" Content="{l:T 'Сохранить', 'Save'}" Click="Save_Click" Margin="0,0,8,0"/>
+                <Button Content="{l:T 'Журналы', 'Logs'}" Click="Logs_Click" Margin="0,0,8,0"/>
+                <Button Content="{l:T 'Мастер настройки…', 'Setup wizard…'}" Click="Wizard_Click" Margin="0,0,8,0"/>
+                <Button Content="{l:T 'Папка инструментов', 'Tools folder'}" Click="ToolsFolder_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

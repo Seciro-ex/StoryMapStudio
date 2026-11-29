@@ -1,0 +1,149 @@
+<UserControl x:Class="StoryMapStudio.App.SeriesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="{l:T 'Серия карт', 'Map series'}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="{l:T 'Несколько карт одной истории (part1 → part2 → …): проверка переходов trigger_changelevel и info_landmark, сборка всех карт и один общий аддон.', 'Several maps of one story (part1 → part2 → …): checks of trigger_changelevel and info_landmark transitions, building all maps and one shared addon.'}"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Список серий -->
+            <Border Style="{StaticResource Panel}" Margin="0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T 'СЕРИИ', 'SERIES'}" Style="{StaticResource SectionHeader}"/>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="{l:T '+ Серия', '+ Series'}" Click="New_Click" Margin="0,0,6,0"/>
+                        <Button Content="{l:T 'Удалить', 'Delete'}" Click="Delete_Click"/>
+                    </StackPanel>
+                    <ListBox x:Name="SeriesList" Background="Transparent" BorderThickness="0" DisplayMemberPath="Name"
+                             SelectionChanged="SeriesList_SelectionChanged"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Карты серии -->
+            <DockPanel Grid.Column="2" x:Name="Editor" IsEnabled="False">
+                <Border DockPanel.Dock="Top" Style="{StaticResource Panel}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{l:T 'Имя серии', 'Series name'}" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Column="1" x:Name="SName" LostFocus="Fields_LostFocus"/>
+                        <TextBlock Grid.Row="2" Text="{l:T 'Название аддона', 'Addon title'}" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="STitle" LostFocus="Fields_LostFocus"/>
+                        <TextBlock Grid.Row="4" Text="{l:T 'Тег', 'Tag'}" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox Grid.Row="4" Grid.Column="1" x:Name="STag" SelectionChanged="STag_SelectionChanged">
+                            <ComboBoxItem>scenic</ComboBoxItem>
+                            <ComboBoxItem>roleplay</ComboBoxItem>
+                            <ComboBoxItem>movie</ComboBoxItem>
+                            <ComboBoxItem>realism</ComboBoxItem>
+                            <ComboBoxItem>fun</ComboBoxItem>
+                            <ComboBoxItem>cartoon</ComboBoxItem>
+                            <ComboBoxItem>water</ComboBoxItem>
+                            <ComboBoxItem>comic</ComboBoxItem>
+                            <ComboBoxItem>build</ComboBoxItem>
+                        </ComboBox>
+                    </Grid>
+                </Border>
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <Button Content="{l:T '+ Текущая карта', '+ Current map'}" Click="AddCurrent_Click" Margin="0,0,6,6"/>
+                    <Button Content="{l:T '+ Файл…', '+ File…'}" Click="AddFile_Click" Margin="0,0,6,6"/>
+                    <Button Content="↑" Click="Up_Click" MinWidth="34" Margin="0,0,2,6"/>
+                    <Button Content="↓" Click="Down_Click" MinWidth="34" Margin="0,0,6,6"/>
+                    <Button Content="{l:T 'Убрать', 'Remove'}" Click="Remove_Click" Margin="0,0,6,6"/>
+                    <Button Content="{l:T 'Сделать текущей', 'Make current'}" Click="MakeCurrent_Click" Margin="0,0,6,6"/>
+                </WrapPanel>
+                <Border Style="{StaticResource Panel}" Margin="0" Padding="6">
+                    <ListBox x:Name="MapList" Background="Transparent" BorderThickness="0" MouseDoubleClick="MakeCurrent_Click"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,3">
+                                    <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13" Background="{StaticResource Bg3}" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </DockPanel>
+
+            <!-- Переходы и сборка -->
+            <ScrollViewer Grid.Column="4" VerticalScrollBarVisibility="Auto" x:Name="RightPane" IsEnabled="False">
+                <StackPanel>
+                    <Border Style="{StaticResource Panel}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{l:T 'Проверить переходы', 'Check transitions'}" Click="Check_Click" Padding="10,3" MinWidth="0"/>
+                                <TextBlock Text="{l:T 'ПЕРЕХОДЫ', 'TRANSITIONS'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ItemsControl x:Name="Links" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                                       Foreground="{Binding Brush}" Width="22" Margin="0,2,0,0" VerticalAlignment="Top"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TextDim}" FontSize="12" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="LinksHint" Style="{StaticResource Hint}"
+                                       Text="{l:T 'Нажмите «Проверить переходы».', 'Press “Check transitions”.'}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Panel}">
+                        <StackPanel>
+                            <TextBlock Text="{l:T 'СБОРКА СЕРИИ', 'BUILD THE SERIES'}" Style="{StaticResource SectionHeader}"/>
+                            <ComboBox x:Name="Profile" SelectedIndex="1" Margin="0,0,0,6">
+                                <ComboBoxItem Content="{l:T 'Быстрая компиляция', 'Fast compile'}"/>
+                                <ComboBoxItem Content="{l:T 'Обычная (HDR + LDR)', 'Normal (HDR + LDR)'}"/>
+                                <ComboBoxItem Content="{l:T 'Финальная', 'Final'}"/>
+                                <ComboBoxItem Content="{l:T 'Без компиляции (готовые BSP)', 'No compile (existing BSPs)'}"/>
+                            </ComboBox>
+                            <CheckBox x:Name="Cubemaps" Content="{l:T 'Собрать кубмапы в игре для каждой карты', 'Build cubemaps in the game for each map'}"/>
+                            <CheckBox x:Name="Install" IsChecked="True" Content="{l:T 'Скопировать карты в garrysmod/maps', 'Copy maps to garrysmod/maps'}"/>
+                            <CheckBox x:Name="Gma" IsChecked="True" Content="{l:T 'Один общий аддон .gma', 'One shared .gma addon'}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Style="{StaticResource AccentButton}" Click="Build_Click" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="13"/>
+                                        <TextBlock Text="{l:T 'Собрать серию', 'Build the series'}" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="{l:T 'Папка серии', 'Series folder'}" Click="Folder_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="BuildResult" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,66 @@
+<UserControl x:Class="StoryMapStudio.App.VersionsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="{l:T 'Версии карты', 'Map versions'}" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"
+                       Text="{l:T 'Снимки VMF делаются автоматически перед каждой компиляцией, вставкой шаблона и восстановлением. Хранятся последние 60 в папке .versions рядом с картой.', 'VMF snapshots are taken automatically before every compile, template insertion and restore. The last 60 are kept in the .versions folder next to the map.'}"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Panel}" Margin="0">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" x:Name="SaveBtn" Content="{l:T 'Сохранить', 'Save'}" Click="Save_Click" Margin="8,0,0,0"/>
+                        <TextBox x:Name="Note" ToolTip="{l:T 'Заметка к версии, например «перед переделкой второго этажа»', 'A note for the version, e.g. “before reworking the second floor”'}"/>
+                    </DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <WrapPanel>
+                            <Button Content="{l:T 'Сравнить с текущей', 'Compare with current'}" Click="CompareCurrent_Click" Margin="0,0,6,6"/>
+                            <Button Content="{l:T 'С предыдущей', 'With previous'}" Click="ComparePrev_Click" Margin="0,0,6,6"/>
+                        </WrapPanel>
+                        <WrapPanel>
+                            <Button Content="{l:T 'Восстановить', 'Restore'}" Click="Restore_Click" Margin="0,0,6,0"/>
+                            <Button Content="{l:T 'Показать файл', 'Show file'}" Click="Reveal_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <ListBox x:Name="List" Background="Transparent" BorderThickness="0" SelectionChanged="List_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,3">
+                                    <TextBlock Text="{Binding When}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Note}" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" FontSize="12"/>
+                                    <TextBlock Text="{Binding Size}" Foreground="{StaticResource TextFaint}" FontSize="11"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Margin="0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="DiffTitle" Text="{l:T 'РАЗНИЦА', 'DIFFERENCES'}" Style="{StaticResource SectionHeader}"/>
+                    <ListBox x:Name="Diff" Background="Transparent" BorderThickness="0" FontFamily="{StaticResource MonoFont}" FontSize="12">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="Padding" Value="6,0"/>
+                                <Setter Property="MinHeight" Value="0"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

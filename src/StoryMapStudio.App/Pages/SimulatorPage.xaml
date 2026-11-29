@@ -1,0 +1,86 @@
+<UserControl x:Class="StoryMapStudio.App.SimulatorPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="{l:T 'Симуляция логики', 'Logic simulation'}" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"
+                       Text="{l:T 'Что произойдёт и когда, если игрок войдёт в триггер, нажмёт кнопку или карта загрузится — без запуска игры. Учитываются задержки, лимиты срабатываний, Enable/Disable/Kill, счётчики, ветки, таймеры, AddOutput.', 'What happens and when if the player enters a trigger, presses a button or the map loads — without starting the game. Delays, fire limits, Enable/Disable/Kill, counters, branches, timers and AddOutput are taken into account.'}"/>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Panel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <RadioButton x:Name="UseStarter" GroupName="mode" IsChecked="True" Content="{l:T 'Событие', 'Event'}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="1" x:Name="Starters" DisplayMemberPath="Label" SelectionChanged="Starters_SelectionChanged"/>
+                <StackPanel Grid.Column="2" Grid.RowSpan="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <TextBlock Text="{l:T 'Время, с', 'Time, s'}" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                    <TextBox x:Name="Horizon" Width="60" Text="120" Margin="0,0,10,0"/>
+                    <Button x:Name="RunBtn" Style="{StaticResource AccentButton}" Click="Run_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="13"/>
+                            <TextBlock Text="{l:T 'Запустить', 'Run'}" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <RadioButton Grid.Row="2" x:Name="UseCustom" GroupName="mode" Content="{l:T 'Свой вход', 'Custom input'}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                <DockPanel Grid.Row="2" Grid.Column="1">
+                    <TextBox DockPanel.Dock="Right" x:Name="Param" Width="140" Margin="8,0,0,0"
+                             ToolTip="{l:T 'Параметр (необязательно)', 'Parameter (optional)'}"/>
+                    <ComboBox DockPanel.Dock="Right" x:Name="Input" Width="180" IsEditable="True" Margin="8,0,0,0"
+                              ToolTip="{l:T 'Вход: Trigger, Enable, Open…', 'Input: Trigger, Enable, Open…'}"/>
+                    <ComboBox x:Name="Target" DisplayMemberPath="Title" SelectionChanged="Target_SelectionChanged" IsTextSearchEnabled="True"/>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10" x:Name="Summary" Visibility="Collapsed">
+            <Border CornerRadius="6" Padding="12,6" Background="{StaticResource Bg2}" Margin="0,0,8,0">
+                <TextBlock x:Name="SumTime" FontWeight="SemiBold"/>
+            </Border>
+            <Border CornerRadius="6" Padding="12,6" Background="{StaticResource Bg2}" Margin="0,0,8,0">
+                <TextBlock x:Name="SumEvents"/>
+            </Border>
+            <Border CornerRadius="6" Padding="12,6" Background="{StaticResource Bg2}">
+                <TextBlock x:Name="SumWarn" Foreground="{StaticResource WarnBrush}"/>
+            </Border>
+            <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"
+                       Text="{l:T 'Двойной щелчок по строке — показать сущность на графе логики.', 'Double-click a row to show the entity on the logic graph.'}"/>
+        </StackPanel>
+
+        <Border Style="{StaticResource Panel}" Margin="0" Padding="4">
+            <ListBox x:Name="Timeline" Background="Transparent" BorderThickness="0" MouseDoubleClick="Timeline_DoubleClick"
+                     VirtualizingPanel.IsVirtualizing="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     FontFamily="{StaticResource MonoFont}" FontSize="12">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="Padding" Value="8,2"/>
+                        <Setter Property="MinHeight" Value="0"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding TimeText}" Width="70" TextAlignment="Right"
+                                       Foreground="{Binding TimeBrush}" Margin="0,0,12,0"/>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                       Foreground="{Binding Brush}" Width="20" Margin="{Binding Indent}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Text}" Foreground="{Binding TextBrush}" TextWrapping="Wrap"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
+</UserControl>

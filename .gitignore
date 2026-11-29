@@ -1,0 +1,28 @@
+# Сборка
+bin/
+obj/
+dist/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+
+# Данные библиотеки Story Map Studio (если библиотека указана в папке проекта):
+# скачанные и декомпилированные чужие карты, релизы, серии, SteamCMD — в репозиторий не попадают.
+/decompiled/
+/releases/
+/workshop/
+/downloads/
+/_downloads/
+/series/
+/steamcmd/
+/textures/
+
+# Временные файлы карт и компиляции
+*.prt
+*.lin
+*.log
+*.vmx
+.versions/

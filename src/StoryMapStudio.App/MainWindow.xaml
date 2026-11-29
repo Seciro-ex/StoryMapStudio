@@ -1,0 +1,128 @@
+﻿<Window x:Class="StoryMapStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StoryMapStudio.App"
+        xmlns:l="clr-namespace:StoryMapStudio.App"
+        Title="Story Map Studio" Height="860" Width="1380" MinHeight="600" MinWidth="1000"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg0}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="4"/>
+            <RowDefinition Height="230" MinHeight="70"/>
+            <RowDefinition Height="26"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя панель: логотип, текущая карта, быстрые действия -->
+        <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="14,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="24" Height="24" CornerRadius="5" Background="{StaticResource Accent}">
+                        <TextBlock Text="&#xE909;" Style="{StaticResource Icon}" Foreground="White" FontSize="13"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Story Map Studio" FontWeight="SemiBold" FontSize="15" Margin="10,0,24,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{l:T 'Карта', 'Map'}" Style="{StaticResource FieldLabel}" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="MapBox" Width="420" IsEditable="False" SelectionChanged="MapBox_SelectionChanged"
+                              ToolTip="{l:T 'Текущая карта — с ней работают все страницы', 'Current map — all pages work with it'}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Dir}" Foreground="{StaticResource TextFaint}" Margin="10,0,0,0"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="300"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Margin="6,0,0,0" Click="OpenMap_Click" ToolTip="{l:T 'Открыть VMF или BSP', 'Open a VMF or BSP'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="13"/>
+                            <TextBlock Text="{l:T 'Открыть', 'Open'}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="TestBtn" Style="{StaticResource AccentButton}" Click="Test_Click" Margin="0,0,6,0" Padding="12,4"
+                            ToolTip="{l:T 'Тестовый запуск: быстрая компиляция (если VMF новее BSP) и GMod с картой. Консоль игры — в консоли студии. Shift+щелчок — всегда перекомпилировать.', 'Test run: fast compile (if the VMF is newer than the BSP) and GMod with the map. The game console shows in the studio console. Shift+click — always recompile.'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="13" Foreground="White"/>
+                            <TextBlock Text="{l:T 'Тест', 'Test'}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="HammerBtn" Click="Hammer_Click" Margin="0,0,6,0" ToolTip="{l:T 'Открыть текущий VMF в Hammer', 'Open the current VMF in Hammer'}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="13"/>
+                            <TextBlock x:Name="HammerText" Text="Hammer++" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Click="Folder_Click" Margin="0,0,6,0" ToolTip="{l:T 'Папка карты', 'Map folder'}">
+                        <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="13"/>
+                    </Button>
+                    <Button Click="Library_Click" ToolTip="{l:T 'Папка библиотеки (скачанные карты, релизы)', 'Library folder (downloaded maps, releases)'}">
+                        <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="13"/>
+                    </Button>
+                </StackPanel>
+                <Grid/>
+            </DockPanel>
+        </Border>
+
+        <!-- Навигация + страница -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="214"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="0,10,0,10">
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE897;" Content="{l:T 'Руководство', 'User guide'}" Checked="Nav_Checked" x:Name="NavGuide"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" Content="{l:T 'Настройки', 'Settings'}" Checked="Nav_Checked" x:Name="NavSettings"/>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'КАРТА', 'MAP'}" Style="{StaticResource SectionHeader}" Margin="20,4,0,4"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE71B;" Content="{l:T 'Логика', 'Logic'}" Checked="Nav_Checked" x:Name="NavLogic"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE916;" Content="{l:T 'Симуляция', 'Simulation'}" Checked="Nav_Checked" x:Name="NavSimulator"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xEA86;" Content="{l:T 'Сцены и сценарий', 'Scenes &amp; script'}" Checked="Nav_Checked" x:Name="NavScenes"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE8B9;" Content="{l:T 'Контент', 'Content'}" Checked="Nav_Checked" x:Name="NavContent"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE81C;" Content="{l:T 'Версии', 'Versions'}" Checked="Nav_Checked" x:Name="NavVersions"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE790;" Content="{l:T 'Текстуры', 'Textures'}" Checked="Nav_Checked" x:Name="NavTextures"/>
+                        <TextBlock Text="{l:T 'СБОРКА', 'BUILD'}" Style="{StaticResource SectionHeader}" Margin="20,14,0,4"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D9;" Content="{l:T 'Проверка', 'Checks'}" Checked="Nav_Checked" x:Name="NavChecks"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE7B8;" Content="{l:T 'Релиз', 'Release'}" Checked="Nav_Checked" x:Name="NavRelease"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE8F1;" Content="{l:T 'Серия карт', 'Map series'}" Checked="Nav_Checked" x:Name="NavSeries"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="{l:T 'Очистка', 'Cleanup'}" Checked="Nav_Checked" x:Name="NavUnused"/>
+                        <TextBlock Text="{l:T 'ИМПОРТ', 'IMPORT'}" Style="{StaticResource SectionHeader}" Margin="20,14,0,4"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE896;" Content="{l:T 'Скачать карту', 'Download map'}" Checked="Nav_Checked" x:Name="NavWorkshop"/>
+                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE943;" Content="{l:T 'Декомпиляция', 'Decompile'}" Checked="Nav_Checked" x:Name="NavDecompile"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <ContentControl Grid.Column="1" x:Name="PageHost" Margin="20,16,20,10"/>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" Background="{StaticResource Bg0}" Cursor="SizeNS"/>
+        <local:ConsolePanel Grid.Row="3" x:Name="Console"/>
+
+        <!-- Строка состояния -->
+        <Border Grid.Row="4" x:Name="StatusBar" Background="#FF1F3550">
+            <DockPanel Margin="10,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="GameText" Foreground="#FFB8C7D9" FontSize="12"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar x:Name="Busy" Width="110" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="StatusText" Text="{l:T 'Готово', 'Ready'}" Foreground="White" FontSize="12"/>
+                    <Button x:Name="CancelBtn" Content="{l:T 'Отмена', 'Cancel'}" Click="Cancel_Click" Visibility="Collapsed"
+                            Margin="12,0,0,0" Padding="10,0" MinHeight="0" Height="20" FontSize="11"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

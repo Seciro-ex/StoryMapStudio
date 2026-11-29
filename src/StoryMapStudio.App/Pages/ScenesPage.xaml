@@ -1,0 +1,160 @@
+<UserControl x:Class="StoryMapStudio.App.ScenesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock Text="{l:T 'Сцены и сценарий', 'Scenes &amp; script'}" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"/>
+        </StackPanel>
+        <TabControl x:Name="Tabs" Background="Transparent" BorderThickness="0">
+            <!-- ================= Шаблоны ================= -->
+            <TabItem Header="{l:T 'Шаблоны сцен', 'Scene templates'}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ListBox x:Name="Templates" Background="Transparent" BorderThickness="0" SelectionChanged="Templates_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="Margin" Value="0,0,0,6"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Bg2}" CornerRadius="6" Padding="12,10">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="6" Background="#FF2F3A46"
+                                                Margin="0,0,12,0" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="17"
+                                                       HorizontalAlignment="Center" Foreground="{StaticResource InfoBrush}"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Description}" Foreground="{StaticResource TextDim}" FontSize="12"
+                                                       TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock x:Name="TplTitle" Style="{StaticResource PageTitle}" FontSize="16"/>
+                            <TextBlock x:Name="TplDesc" Style="{StaticResource Hint}"/>
+                            <Grid x:Name="ParamGrid" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                       Text="{l:T 'Точку вставки удобно взять в Hammer: наведите курсор в 2D-окне — координаты внизу справа. Потом всё можно передвинуть.', 'Take the insertion point from Hammer: hover over a 2D view — coordinates are at the bottom right. You can move everything afterwards.'}"/>
+                            <TextBlock Text="{l:T 'КУДА', 'DESTINATION'}" Style="{StaticResource SectionHeader}" Margin="0,10,0,6"/>
+                            <RadioButton x:Name="IntoVmf" GroupName="dest" Content="{l:T 'Вставить в текущий VMF (Hammer с этой картой должен быть закрыт)', 'Insert into the current VMF (close this map in Hammer first)'}" IsChecked="True"/>
+                            <RadioButton x:Name="AsPrefab" GroupName="dest" Content="{l:T 'Сохранить отдельным префабом — открыть в Hammer, выделить всё, Copy → Paste в карту', 'Save as a separate prefab — open in Hammer, select all, Copy → Paste into the map'}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button Style="{StaticResource AccentButton}" Content="{l:T 'Создать', 'Create'}" Click="CreateTemplate_Click" Margin="0,0,8,0"/>
+                                <Button Content="{l:T 'Открыть карту в Hammer', 'Open the map in Hammer'}" Click="OpenHammer_Click"/>
+                            </StackPanel>
+                            <Border x:Name="UsageBox" Visibility="Collapsed" Margin="0,14,0,0" Padding="10,8" CornerRadius="6" Background="#FF213021">
+                                <TextBlock x:Name="UsageText" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= Сценарий ================= -->
+            <TabItem Header="{l:T 'Сценарий (диалоги)', 'Script (dialogues)'}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Panel}" Margin="0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{l:T 'ДИАЛОГИ', 'DIALOGUES'}" Style="{StaticResource SectionHeader}"/>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="{l:T '+ Диалог', '+ Dialogue'}" Click="AddDialogue_Click" Margin="0,0,6,0"/>
+                                <Button Content="{l:T 'Удалить', 'Delete'}" Click="RemoveDialogue_Click"/>
+                            </StackPanel>
+                            <ListBox x:Name="Dialogues" Background="Transparent" BorderThickness="0" DisplayMemberPath="Name"
+                                     SelectionChanged="Dialogues_SelectionChanged"/>
+                        </DockPanel>
+                    </Border>
+                    <DockPanel Grid.Column="2" x:Name="DialogueEditor">
+                        <Border DockPanel.Dock="Top" Style="{StaticResource Panel}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{l:T 'Имя (префикс)', 'Name (prefix)'}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Grid.Column="1" x:Name="DName" LostFocus="DialogueFields_Changed"/>
+                                <TextBlock Grid.Column="2" Text="{l:T 'Точка', 'Origin'}" Style="{StaticResource FieldLabel}" Margin="16,0,10,0"/>
+                                <TextBox Grid.Column="3" x:Name="DOrigin" LostFocus="DialogueFields_Changed"/>
+                                <TextBlock Grid.Column="4" Text="{l:T 'Высота текста', 'Text height'}" Style="{StaticResource FieldLabel}" Margin="16,0,10,0"
+                                           ToolTip="{l:T '0 — верх экрана, 1 — низ', '0 — top of the screen, 1 — bottom'}"/>
+                                <TextBox Grid.Column="5" x:Name="DTextY" LostFocus="DialogueFields_Changed"/>
+                                <TextBlock Grid.Column="6" x:Name="DTotal" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                            </Grid>
+                        </Border>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button Content="{l:T '+ Реплика', '+ Line'}" Click="AddLine_Click" Margin="0,0,6,0"/>
+                            <Button Content="{l:T 'Удалить', 'Delete'}" Click="RemoveLine_Click" Margin="0,0,6,0"/>
+                            <Button Content="↑" Click="Up_Click" Margin="0,0,2,0" MinWidth="34"/>
+                            <Button Content="↓" Click="Down_Click" Margin="0,0,14,0" MinWidth="34"/>
+                            <Button Content="{l:T 'Длительность из звука', 'Duration from sound'}" Click="DurationFromSound_Click" Margin="0,0,6,0"
+                                    ToolTip="{l:T 'Для WAV-файлов длительность реплики = длина звука + 0.3 с', 'For WAV files the line duration = sound length + 0.3 s'}"/>
+                            <Button Content="{l:T '▶ Звук', '▶ Sound'}" Click="PlaySound_Click" Margin="0,0,2,0"/>
+                            <Button Content="■" Click="StopSound_Click" Margin="0,0,14,0" MinWidth="34"/>
+                            <Button Content="{l:T 'Импорт CSV', 'Import CSV'}" Click="ImportCsv_Click" Margin="0,0,6,0"/>
+                            <Button Content="{l:T 'Экспорт CSV', 'Export CSV'}" Click="ExportCsv_Click" Margin="0,0,14,0"/>
+                            <Button Content="{l:T 'Проверить', 'Validate'}" Click="Validate_Click" Margin="0,0,6,0"/>
+                            <Button Content="{l:T 'Сохранить', 'Save'}" Click="SaveScript_Click" Margin="0,0,6,0"/>
+                            <Button Style="{StaticResource AccentButton}" Content="{l:T 'Вставить в VMF', 'Insert into VMF'}" Click="InsertDialogue_Click" Margin="0,0,6,0"/>
+                            <Button Content="{l:T 'Префаб…', 'Prefab…'}" Click="PrefabDialogue_Click"/>
+                        </WrapPanel>
+                        <Border DockPanel.Dock="Bottom" x:Name="IssuesBox" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,6"
+                                CornerRadius="6" Background="#FF3A2A1A">
+                            <TextBlock x:Name="IssuesText" TextWrapping="Wrap"/>
+                        </Border>
+                        <DataGrid x:Name="Lines" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Single"
+                                  CellEditEnding="Lines_CellEditEnding">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:T 'Пауза, с', 'Pause, s'}" Binding="{Binding Pause, UpdateSourceTrigger=LostFocus}" Width="80"/>
+                                <DataGridTextColumn Header="{l:T 'Говорящий', 'Speaker'}" Binding="{Binding Speaker}" Width="130"/>
+                                <DataGridTextColumn Header="{l:T 'Текст', 'Text'}" Binding="{Binding Text}" Width="*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="{l:T 'Звук (sound/…)', 'Sound (sound/…)'}" Binding="{Binding Sound}" Width="230"/>
+                                <DataGridTextColumn Header="{l:T 'Длит., с', 'Duration, s'}" Binding="{Binding Duration}" Width="80"/>
+                                <DataGridTextColumn Header="{l:T 'Цвет', 'Color'}" Binding="{Binding Color}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,49 @@
+<UserControl x:Class="StoryMapStudio.App.DecompilePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="{l:T 'Декомпиляция', 'Decompile'}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="{l:T 'BSP → VMF через BSPSource, извлечение встроенных моделей, текстур и звуков, исходники моделей через Crowbar.', 'BSP → VMF via BSPSource, extraction of embedded models, textures and sounds, model sources via Crowbar.'}"/>
+            </StackPanel>
+            <Border Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="BSP" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Column="1" x:Name="Bsp" TextChanged="Bsp_TextChanged"/>
+                    <Button Grid.Column="2" Content="{l:T 'Обзор…', 'Browse…'}" Click="Browse_Click" Margin="8,0,0,0"/>
+                    <TextBlock Grid.Row="2" Text="{l:T 'Папка', 'Folder'}" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="Out"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="{l:T 'Обзор…', 'Browse…'}" Click="BrowseOut_Click" Margin="8,0,0,0"/>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Text="{l:T 'ЧТО СДЕЛАТЬ', 'WHAT TO DO'}" Style="{StaticResource SectionHeader}"/>
+                    <CheckBox x:Name="Vmf" Content="{l:T 'BSP → VMF (BSPSource)', 'BSP → VMF (BSPSource)'}" IsChecked="True"/>
+                    <CheckBox x:Name="Pak" Content="{l:T 'Извлечь встроенные модели, текстуры и звуки (pakfile)', 'Extract embedded models, textures and sounds (pakfile)'}" IsChecked="True"/>
+                    <CheckBox x:Name="SkipCube" Content="{l:T 'Пропустить патчи кубмапов — при компиляции они создаются заново', 'Skip cubemap patches — compiling recreates them'}" IsChecked="True" Margin="28,0,0,0"/>
+                    <CheckBox x:Name="Models" Content="{l:T 'Исходники моделей QC/SMD (CrowbarCommandLineDecomp)', 'Model sources QC/SMD (CrowbarCommandLineDecomp)'}"/>
+                    <CheckBox x:Name="Mount" Content="{l:T 'Подключить контент к Hammer и игре (garrysmod/addons/sms_&lt;карта&gt;)', 'Mount content for Hammer and the game (garrysmod/addons/sms_&lt;map&gt;)'}" IsChecked="True"/>
+                    <CheckBox x:Name="Report" Content="{l:T 'Отчёт о внешних зависимостях', 'External dependency report'}" IsChecked="True"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Style="{StaticResource AccentButton}" Content="{l:T 'Декомпилировать', 'Decompile'}" Click="Run_Click" Margin="0,0,8,0"/>
+                        <Button Content="{l:T 'Открыть папку', 'Open folder'}" Click="OpenFolder_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

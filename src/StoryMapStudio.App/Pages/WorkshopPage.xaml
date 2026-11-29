@@ -1,0 +1,73 @@
+<UserControl x:Class="StoryMapStudio.App.WorkshopPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="{l:T 'Скачать карту', 'Download a map'}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="{l:T 'Ссылка Steam Workshop, ID или прямая ссылка на .bsp / .zip / .gma. Сначала ищем в ваших подписках Steam, потом скачиваем напрямую или через SteamCMD.', 'A Steam Workshop link, an ID or a direct link to a .bsp / .zip / .gma. Your Steam subscriptions are checked first, then the file is downloaded directly or via SteamCMD.'}"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'ССЫЛКА', 'LINK'}" Style="{StaticResource SectionHeader}"/>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" x:Name="InfoBtn" Content="{l:T 'Проверить', 'Look up'}" Click="Info_Click" Margin="8,0,0,0"/>
+                            <TextBox x:Name="Link" KeyDown="Link_KeyDown"/>
+                        </DockPanel>
+                        <Border x:Name="InfoPanel" Visibility="Collapsed" Margin="0,12,0,0" Padding="10" CornerRadius="6"
+                                Background="{StaticResource Bg1}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="120" Height="120" CornerRadius="4" Margin="0,0,12,0" ClipToBounds="True">
+                                    <Image x:Name="Preview" Stretch="UniformToFill"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock x:Name="ItemTitle" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ItemMeta" Style="{StaticResource Hint}"/>
+                                    <TextBlock x:Name="ItemDesc" TextWrapping="Wrap" MaxHeight="72" TextTrimming="WordEllipsis"
+                                               Foreground="{StaticResource TextDim}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <CheckBox x:Name="DecompileAfter" Content="{l:T 'Сразу декомпилировать и сделать текущей картой', 'Decompile right away and make it the current map'}"
+                                  IsChecked="True" Margin="0,12,0,0"/>
+                        <Button x:Name="DownloadBtn" Style="{StaticResource AccentButton}" Content="{l:T 'Скачать', 'Download'}" Click="Download_Click"
+                                HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <Border Grid.Column="2" Style="{StaticResource Panel}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="Refresh_Click" ToolTip="{l:T 'Обновить', 'Refresh'}">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13"/>
+                        </Button>
+                        <TextBlock Text="{l:T 'СКАЧАННЫЕ КАРТЫ', 'DOWNLOADED MAPS'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="{l:T 'Сделать текущей', 'Make current'}" Click="MakeCurrent_Click" Margin="0,0,8,0"/>
+                        <Button Content="{l:T 'Декомпилировать', 'Decompile'}" Click="Decompile_Click" Margin="0,0,8,0"/>
+                        <Button Content="{l:T 'Показать в папке', 'Show in folder'}" Click="Reveal_Click"/>
+                    </StackPanel>
+                    <ListBox x:Name="Maps" Background="Transparent" BorderThickness="0" MouseDoubleClick="MakeCurrent_Click">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Source}" Foreground="{StaticResource TextFaint}" FontSize="11"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

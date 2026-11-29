@@ -1,0 +1,83 @@
+<UserControl x:Class="StoryMapStudio.App.ReleasePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1100" HorizontalAlignment="Left">
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="{l:T 'Релиз', 'Release'}" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Panel}" x:Name="CompileGroup">
+                    <StackPanel>
+                        <TextBlock Text="{l:T '1. КОМПИЛЯЦИЯ', '1. COMPILE'}" Style="{StaticResource SectionHeader}"/>
+                        <RadioButton x:Name="Fast" GroupName="prof" Content="{l:T 'Быстрая — проверить геймплей', 'Fast — test gameplay'}"/>
+                        <RadioButton x:Name="Normal" GroupName="prof" Content="{l:T 'Обычная (HDR + LDR)', 'Normal (HDR + LDR)'}" IsChecked="True"/>
+                        <RadioButton x:Name="Final" GroupName="prof" Content="{l:T 'Финальная (долго)', 'Final (slow)'}"/>
+                        <RadioButton x:Name="None" GroupName="prof" Content="{l:T 'Без компиляции — готовый BSP', 'No compile — use the existing BSP'}"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="{l:T 'Перед компиляцией VMF автоматически сохраняется версия.', 'A VMF version is saved automatically before compiling.'}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T '2. КУБМАПЫ И КОНТЕНТ', '2. CUBEMAPS AND CONTENT'}" Style="{StaticResource SectionHeader}"/>
+                        <CheckBox x:Name="Cubemaps" Content="{l:T 'Собрать кубмапы в игре', 'Build cubemaps in the game'}"
+                                  ToolTip="{l:T 'Игра запустится в окне, построит кубмапы и закроется сама. Steam должен быть запущен, GMod — закрыт.', 'The game starts windowed, builds cubemaps and closes by itself. Steam must be running and GMod closed.'}"/>
+                        <CheckBox x:Name="Pack" Content="{l:T 'Упаковать модели, текстуры, звуки', 'Pack models, textures, sounds'}" IsChecked="True"/>
+                        <RadioButton x:Name="IntoBsp" GroupName="tgt" Content="{l:T 'внутрь BSP', 'into the BSP'}" IsChecked="True" Margin="28,0,0,0"/>
+                        <RadioButton x:Name="IntoGma" GroupName="tgt" Content="{l:T 'в аддон .gma рядом', 'into a .gma addon next to it'}" Margin="28,0,0,0"/>
+                        <CheckBox x:Name="Mounted" Content="{l:T 'Контент подключённых игр (CS:S…)', 'Content of mounted games (CS:S…)'}"/>
+                        <CheckBox x:Name="Addons" Content="{l:T 'Контент из аддонов Workshop', 'Content from Workshop addons'}"/>
+                        <CheckBox x:Name="FailMissing" Content="{l:T 'Стоп, если файлы не найдены', 'Stop if files are missing'}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T '3. РЕЗУЛЬТАТ', '3. OUTPUT'}" Style="{StaticResource SectionHeader}"/>
+                        <CheckBox x:Name="Install" Content="{l:T 'Скопировать в garrysmod/maps', 'Copy to garrysmod/maps'}" IsChecked="True"/>
+                        <CheckBox x:Name="Gma" Content="{l:T 'Собрать аддон .gma', 'Build a .gma addon'}"/>
+                        <TextBlock Text="{l:T 'Название аддона', 'Addon title'}" Style="{StaticResource Hint}" Margin="0,8,0,2"/>
+                        <TextBox x:Name="AddonTitle"/>
+                        <TextBlock Text="{l:T 'Тег', 'Tag'}" Style="{StaticResource Hint}" Margin="0,8,0,2"/>
+                        <ComboBox x:Name="AddonTag" SelectedIndex="0">
+                            <ComboBoxItem>scenic</ComboBoxItem>
+                            <ComboBoxItem>roleplay</ComboBoxItem>
+                            <ComboBoxItem>movie</ComboBoxItem>
+                            <ComboBoxItem>realism</ComboBoxItem>
+                            <ComboBoxItem>fun</ComboBoxItem>
+                            <ComboBoxItem>cartoon</ComboBoxItem>
+                            <ComboBoxItem>water</ComboBoxItem>
+                            <ComboBoxItem>comic</ComboBoxItem>
+                            <ComboBoxItem>build</ComboBoxItem>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,14">
+                <Button x:Name="RunBtn" Style="{StaticResource AccentButton}" Click="Run_Click" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="13"/>
+                        <TextBlock Text="{l:T 'Собрать релиз', 'Build release'}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Content="{l:T 'Только кубмапы', 'Cubemaps only'}" Click="CubemapsOnly_Click" Margin="0,0,8,0"
+                        ToolTip="{l:T 'Собрать кубмапы в скомпилированном BSP текущей карты, без компиляции и упаковки', 'Build cubemaps into the current map\'s compiled BSP, without compiling or packing'}"/>
+                <Button Content="{l:T 'Открыть папку релиза', 'Open release folder'}" Click="OpenFolder_Click"/>
+            </StackPanel>
+            <Border x:Name="ResultPanel" Style="{StaticResource Panel}" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="{l:T 'ПОСЛЕДНИЙ РЕЛИЗ', 'LAST RELEASE'}" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock x:Name="ResultText" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

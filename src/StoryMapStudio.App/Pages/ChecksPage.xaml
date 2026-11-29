@@ -1,0 +1,50 @@
+<UserControl x:Class="StoryMapStudio.App.ChecksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button x:Name="RunBtn" Style="{StaticResource AccentButton}" Click="Run_Click" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="13"/>
+                        <TextBlock Text="{l:T 'Проверить', 'Run checks'}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Content="{l:T 'Сохранить отчёт…', 'Save report…'}" Click="Save_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="{l:T 'Проверка перед релизом', 'Pre-release checks'}" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}"
+                           Text="{l:T 'Лимиты движка, освещение и vis, кубмапы, точки появления, переключаемые лампы, логика, отсутствующий контент, имена для Linux-серверов.', 'Engine limits, lighting and vis, cubemaps, spawn points, switchable lights, logic, missing content, names for Linux servers.'}"/>
+            </StackPanel>
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" x:Name="Summary" Visibility="Collapsed">
+            <Border CornerRadius="6" Padding="14,8" Background="{StaticResource Bg2}" Margin="0,0,10,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xEA39;" Style="{StaticResource Icon}" Foreground="{StaticResource ErrorBrush}"/>
+                    <TextBlock x:Name="ErrCount" FontSize="18" FontWeight="SemiBold" Margin="8,0,6,0"/>
+                    <TextBlock Text="{l:T 'ошибок', 'errors'}" VerticalAlignment="Center" Foreground="{StaticResource TextDim}"/>
+                </StackPanel>
+            </Border>
+            <Border CornerRadius="6" Padding="14,8" Background="{StaticResource Bg2}" Margin="0,0,10,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{StaticResource WarnBrush}"/>
+                    <TextBlock x:Name="WarnCount" FontSize="18" FontWeight="SemiBold" Margin="8,0,6,0"/>
+                    <TextBlock Text="{l:T 'предупреждений', 'warnings'}" VerticalAlignment="Center" Foreground="{StaticResource TextDim}"/>
+                </StackPanel>
+            </Border>
+            <Border CornerRadius="6" Padding="14,8" Background="{StaticResource Bg2}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE930;" Style="{StaticResource Icon}" Foreground="{StaticResource OkBrush}"/>
+                    <TextBlock x:Name="OkCount" FontSize="18" FontWeight="SemiBold" Margin="8,0,6,0"/>
+                    <TextBlock Text="{l:T 'в порядке', 'passed'}" VerticalAlignment="Center" Foreground="{StaticResource TextDim}"/>
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="CheckedAt" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{StaticResource TextFaint}"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <WrapPanel x:Name="Groups" Orientation="Horizontal"/>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

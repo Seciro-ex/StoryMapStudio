@@ -1,0 +1,81 @@
+<UserControl x:Class="StoryMapStudio.App.UnusedPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="{l:T 'Очистка контента', 'Content cleanup'}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="{l:T 'Ищет в папках проекта материалы, модели и звуки, которые не использует ни одна из выбранных карт — чтобы не тащить лишнее в релиз.', 'Finds materials, models and sounds in your project folders that none of the chosen maps uses — so you do not ship extra files.'}"/>
+        </StackPanel>
+        <Grid DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Добавить папку…', 'Add folder…'}" Click="AddRoot_Click" Padding="8,2" MinWidth="0"/>
+                        <TextBlock Text="{l:T 'ГДЕ ИСКАТЬ (ПАПКИ КОНТЕНТА)', 'WHERE TO LOOK (CONTENT FOLDERS)'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBox x:Name="Roots" AcceptsReturn="True" Height="80" Margin="0,6,0,0" VerticalContentAlignment="Top"
+                             VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Panel}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:T 'Добавить BSP…', 'Add BSP…'}" Click="AddMap_Click" Padding="8,2" MinWidth="0"/>
+                        <TextBlock Text="{l:T 'КАКИЕ КАРТЫ ИСПОЛЬЗУЮТ (СКОМПИЛИРОВАННЫЕ BSP)', 'WHICH MAPS USE IT (COMPILED BSP)'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBox x:Name="Maps" AcceptsReturn="True" Height="80" Margin="0,6,0,0" VerticalContentAlignment="Top"
+                             VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Left" Style="{StaticResource AccentButton}" Click="Find_Click" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13"/>
+                    <TextBlock Text="{l:T 'Найти неиспользуемое', 'Find unused'}" Margin="8,0,0,0"/>
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="SumText" VerticalAlignment="Center" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Border DockPanel.Dock="Bottom" x:Name="WarnBox" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,6" CornerRadius="6" Background="#FF3A2F1A">
+            <TextBlock x:Name="WarnText" TextWrapping="Wrap" FontSize="12"/>
+        </Border>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" x:Name="Actions" IsEnabled="False">
+            <Button Content="{l:T 'Выделить всё', 'Select all'}" Click="All_Click" Margin="0,0,6,0"/>
+            <Button Content="{l:T 'Снять выделение', 'Select none'}" Click="None_Click" Margin="0,0,16,0"/>
+            <Button Content="{l:T 'Перенести в _unused', 'Move to _unused'}" Click="Quarantine_Click" Margin="0,0,6,0"
+                    ToolTip="{l:T 'Безопасно: файлы переносятся в папку _unused внутри той же папки контента, их легко вернуть.', 'Safe: files are moved into an _unused folder inside the same content folder, easy to restore.'}"/>
+            <Button Content="{l:T 'Удалить в Корзину', 'Delete to Recycle Bin'}" Click="Delete_Click" Margin="0,0,16,0"/>
+            <Button Content="{l:T 'Показать файл', 'Show file'}" Click="Reveal_Click" Margin="0,0,6,0"/>
+            <Button Content="{l:T 'Сохранить список…', 'Save list…'}" Click="SaveList_Click"/>
+        </WrapPanel>
+        <Border Style="{StaticResource Panel}" Margin="0" Padding="4">
+            <ListBox x:Name="Files" Background="Transparent" BorderThickness="0" VirtualizingPanel.IsVirtualizing="True"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="Padding" Value="6,1"/>
+                        <Setter Property="MinHeight" Value="0"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected, Mode=TwoWay}" Margin="0,0,6,0" MinWidth="0" VerticalAlignment="Center"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Foreground="{StaticResource TextFaint}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding File.GamePath}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
+</UserControl>

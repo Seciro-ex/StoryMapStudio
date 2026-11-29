@@ -1,0 +1,156 @@
+<UserControl x:Class="StoryMapStudio.App.LogicView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StoryMapStudio.App">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button x:Name="LoadBtn" Style="{StaticResource AccentButton}" Click="Load_Click" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13"/>
+                        <TextBlock Text="{l:T 'Перестроить', 'Rebuild'}" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button Content="{l:T 'Сохранить отчёт…', 'Save report…'}" Click="SaveReport_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="{l:T 'Логика', 'Logic'}" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="PathText" Style="{StaticResource PageSubtitle}"
+                           Text="{l:T 'Связи Output → Input и ссылки по имени. Проверяется по FGD игры.', 'Output → Input connections and name references, validated against the game FGD.'}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="{l:T 'Вписать', 'Fit'}" Click="Fit_Click"/>
+            <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Foreground="{StaticResource TextDim}" Margin="0,0,8,0"/>
+            <TextBox x:Name="SearchBox" Width="240" KeyDown="SearchBox_KeyDown"
+                     ToolTip="{l:T 'Имя, класс или ID сущности. Enter — следующее совпадение.', 'Entity name, class or ID. Enter — next match.'}"/>
+            <CheckBox x:Name="ShowRefs" Content="{l:T 'Ссылки (parent, filter, target…)', 'References (parent, filter, target…)'}" IsChecked="True"
+                      Margin="16,0,0,0" VerticalAlignment="Center" Click="Filter_Changed"/>
+            <CheckBox x:Name="OnlyProblems" Content="{l:T 'Только проблемы и соседи', 'Only problems and neighbours'}"
+                      Margin="16,0,0,0" VerticalAlignment="Center" Click="Filter_Changed"/>
+            <Grid/>
+        </DockPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="360" MinWidth="240"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="Viewport" ClipToBounds="True" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                    MouseWheel="Viewport_MouseWheel" MouseLeftButtonDown="Viewport_MouseDown"
+                    MouseMove="Viewport_MouseMove" MouseLeftButtonUp="Viewport_MouseUp"
+                    MouseRightButtonDown="Viewport_MouseDown" MouseRightButtonUp="Viewport_MouseUp">
+                <Border.Background>
+                    <!-- Сетка, как в графовых редакторах движков -->
+                    <DrawingBrush TileMode="Tile" Viewport="0,0,24,24" ViewportUnits="Absolute">
+                        <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="#FF1C1C1C" Geometry="M0,0 H24 V24 H0Z"/>
+                                <GeometryDrawing Geometry="M0,0 H24 M0,0 V24">
+                                    <GeometryDrawing.Pen>
+                                        <Pen Brush="#FF242424" Thickness="1"/>
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+                            </DrawingGroup>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Border.Background>
+                <Grid>
+                    <Canvas x:Name="Scene">
+                        <Canvas.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="Zoom"/>
+                                <TranslateTransform x:Name="Pan"/>
+                            </TransformGroup>
+                        </Canvas.RenderTransform>
+                        <Canvas x:Name="EdgeLayer"/>
+                        <Canvas x:Name="LabelLayer"/>
+                        <Canvas x:Name="NodeLayer"/>
+                    </Canvas>
+                    <TextBlock x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextFaint}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                               Text="{l:T 'Выберите карту вверху окна — граф построится автоматически.&#x0a;&#x0a;Колёсико — масштаб, перетаскивание — перемещение, щелчок по узлу — подробности.', 'Choose a map at the top of the window — the graph is built automatically.&#x0a;&#x0a;Wheel — zoom, drag — pan, click a node — details.'}"/>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="10,4"
+                            Background="#CC202020" CornerRadius="4" IsHitTestVisible="False">
+                        <TextBlock x:Name="Stats" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                    </Border>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10" Padding="10,5"
+                            Background="#CC202020" CornerRadius="4" IsHitTestVisible="False">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="10" Height="10" CornerRadius="2" Background="#FFD9822B" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'триггеры   ', 'triggers   '}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                            <Border Width="10" Height="10" CornerRadius="2" Background="#FF3A79BB" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'логика   ', 'logic   '}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                            <Border Width="10" Height="10" CornerRadius="2" Background="#FF3FA46A" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'NPC/сцены   ', 'NPC/scenes   '}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                            <Border Width="10" Height="10" CornerRadius="2" Background="#FF8E63CE" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'звук   ', 'sound   '}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                            <Border Width="10" Height="10" CornerRadius="2" Background="#FFE0574F" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'нет на карте    ', 'missing    '}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                            <Line X1="0" Y1="5" X2="16" Y2="5" Stroke="#FF4A8BD0" StrokeThickness="2" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'с задержкой   ', 'delayed   '}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                            <Line X1="0" Y1="5" X2="16" Y2="5" Stroke="#FF6E6E6E" StrokeThickness="1.5" StrokeDashArray="3 2" Margin="0,0,5,0"/>
+                            <TextBlock Text="{l:T 'ссылка', 'reference'}" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource Panel}" Margin="0" Padding="10">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" x:Name="CopyIdBtn" Style="{StaticResource ToolButton}" Click="CopyId_Click"
+                                    IsEnabled="False" ToolTip="{l:T 'Копировать ID. В Hammer: Map → Go to Brush Number (Ctrl+Shift+G)', 'Copy ID. In Hammer: Map → Go to Brush Number (Ctrl+Shift+G)'}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="12"/>
+                                    <TextBlock Text="ID" Margin="5,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{l:T 'ИНСПЕКТОР', 'INSPECTOR'}" Style="{StaticResource SectionHeader}" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBox x:Name="Details" IsReadOnly="True" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                 VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" BorderThickness="0"
+                                 Background="Transparent" Text="{l:T 'Щёлкните по узлу графа.', 'Click a graph node.'}"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Panel}" Margin="0" Padding="10">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" x:Name="IssuesHeader" Text="{l:T 'ПРОБЛЕМЫ', 'PROBLEMS'}" Style="{StaticResource SectionHeader}" Margin="0,0,0,6"/>
+                        <ListBox x:Name="IssuesList" Background="Transparent" BorderThickness="0"
+                                 SelectionChanged="IssuesList_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                                   Foreground="{Binding Brush}" Width="20" Margin="0,2,0,0" VerticalAlignment="Top"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Entity}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{StaticResource TextDim}" FontSize="12"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
